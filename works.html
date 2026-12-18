@@ -35,6 +35,16 @@ section:last-child{border-bottom:1px solid var(--line)}
 h2{font-size:clamp(22px,3vw,32px)}
 section p{margin-left:auto;font-size:14px}
 @media(max-width:540px){svg{width:22%}.intro p{font-size:14px}nav{gap:9px}section{padding:22px 0}}
+#other{flex-wrap:wrap;scroll-margin-top:20px}
+.gallery{width:100%;margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gallery img{display:block;width:100%;height:auto;cursor:zoom-in}
+@media(max-width:600px){.gallery{grid-template-columns:1fr}}
+dialog{padding:0;border:0;background:transparent;color:white;max-width:96vw;max-height:96dvh}
+dialog::backdrop{background:#080d15f5}
+dialog img{display:block;margin:auto;max-width:94vw;max-height:calc(94dvh - 56px)}
+dialog nav{justify-content:center}
+dialog button{color:white;min-width:44px;font-size:22px}
+body:has(dialog[open]){overflow:hidden}
 </style>
 </head>
 <body>
@@ -70,11 +80,49 @@ section p{margin-left:auto;font-size:14px}
 </section>
 <section id="other">
 <b>03</b><h2><span class="zh">其他作品</span><span class="en">Other Work</span></h2>
-<p><span class="zh">待刊</span><span class="en">Forthcoming</span></p>
+<p><span class="zh">摄影 · 4 张</span><span class="en">Photography · 4 images</span></p>
+<div class="gallery">
+<a href="fields.webp"><img src="fields.webp" width="1448" height="1086" alt="蓝天白云下的绿田与椰林" data-en="Green fields and palms under a blue sky"></a>
+<a href="sunset.webp"><img src="sunset.webp" width="1448" height="1086" alt="夕阳下的海面与船影" data-en="Ships on the sea at sunset"></a>
+<a href="bay.webp"><img src="bay.webp" width="1448" height="1086" alt="云隙间的阳光照亮海湾" data-en="Sunlight breaking through clouds over the bay"></a>
+<a href="city.webp"><img src="city.webp" width="1445" height="1088" alt="两个人的剪影与山下的城市灯火" data-en="Two silhouettes overlooking city lights"></a>
+</div>
 </section>
 </main>
+<dialog aria-labelledby="counter">
+<img id="full" alt="">
+<nav><button id="prev" aria-label="上一张 / Previous">←</button><span id="counter" aria-live="polite"></span><button id="next" aria-label="下一张 / Next">→</button><button id="close" aria-label="关闭 / Close">×</button></nav>
+</dialog>
 <script>
+const photos = [...document.querySelectorAll('.gallery img')];
+const viewer = document.querySelector('dialog');
+const full = document.querySelector('#full');
+let current = 0;
+function showPhoto(index) {
+  current = (index + photos.length) % photos.length;
+  full.src = photos[current].src;
+  full.alt = photos[current].alt;
+  document.querySelector('#counter').textContent = (current + 1) + ' / ' + photos.length;
+}
+photos.forEach((photo,index) => {
+  photo.dataset.zh = photo.alt;
+  photo.parentElement.onclick = event => {
+    if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    showPhoto(index);
+    viewer.showModal();
+  };
+});
+document.querySelector('#prev').onclick = () => showPhoto(current - 1);
+document.querySelector('#next').onclick = () => showPhoto(current + 1);
+document.querySelector('#close').onclick = () => viewer.close();
+viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+viewer.onkeydown = event => {
+  if (event.key === 'ArrowLeft') showPhoto(current - 1);
+  if (event.key === 'ArrowRight') showPhoto(current + 1);
+};
 function updateTitle() {
+  photos.forEach(photo => photo.alt = root.lang === 'en' ? photo.dataset.en : photo.dataset.zh);
   document.title = root.lang === 'en' ? 'My Work · Bowen Cao' : '作品集 · 曹博文';
 }
 updateTitle();
